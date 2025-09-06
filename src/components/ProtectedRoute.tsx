@@ -13,21 +13,38 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, adminOnly = f
   const [dbCheckLoading, setDbCheckLoading] = useState(false);
   const [dbCheckError, setDbCheckError] = useState<string | null>(null);
 
+  console.log('🛡️ [ProtectedRoute] État actuel:', {
+    user: user ? 'Connecté' : 'Non connecté',
+    profile: profile ? 'Profil chargé' : 'Pas de profil',
+    loading,
+    adminOnly
+  });
+
   useEffect(() => {
     const performDatabaseCheck = async () => {
+      console.log('🔍 [ProtectedRoute] Vérification des conditions pour la vérification DB:', { user: !!user, profile: !!profile, loading });
+
       if (user && !profile && !loading) {
+        console.log('🗄️ [ProtectedRoute] Début de la vérification de la base de données');
         setDbCheckLoading(true);
         setDbCheckError(null);
         
         try {
           const result = await checkDatabaseSetup();
+          console.log('🗄️ [ProtectedRoute] Résultat de la vérification DB:', result);
+
           if (!result.success) {
+            console.error('❌ [ProtectedRoute] Erreur de configuration DB:', result.error);
             setDbCheckError(result.error || 'Erreur de configuration de la base de données');
+          } else {
+            console.log('✅ [ProtectedRoute] Vérification DB réussie');
           }
         } catch (error: any) {
+          console.error('❌ [ProtectedRoute] Exception lors de la vérification DB:', error);
           setDbCheckError(error.message || 'Erreur inattendue');
         } finally {
           setDbCheckLoading(false);
+          console.log('🗄️ [ProtectedRoute] Vérification DB terminée');
         }
       }
     };
@@ -36,6 +53,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, adminOnly = f
   }, [user, profile, loading]);
 
   if (loading || dbCheckLoading) {
+    console.log('⏳ [ProtectedRoute] Affichage de l\'écran de chargement:', { loading, dbCheckLoading });
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -49,6 +67,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, adminOnly = f
   }
 
   if (dbCheckError) {
+    console.log('❌ [ProtectedRoute] Affichage de l\'erreur de configuration DB:', dbCheckError);
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="max-w-md w-full bg-red-50 border border-red-200 rounded-lg p-6">
@@ -81,13 +100,16 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, adminOnly = f
   }
 
   if (!user || !profile) {
+    console.log('🚫 [ProtectedRoute] Redirection vers /login - utilisateur non authentifié:', { user: !!user, profile: !!profile });
     return <Navigate to="/login" replace />;
   }
 
   if (adminOnly && profile.role !== 'admin') {
+    console.log('🚫 [ProtectedRoute] Redirection vers /dashboard - accès admin requis:', { role: profile.role, adminOnly });
     return <Navigate to="/dashboard" replace />;
   }
 
+  console.log('✅ [ProtectedRoute] Accès autorisé, rendu des enfants');
   return <>{children}</>;
 };
 

@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './contexts/AuthContext';
 import Layout from './components/Layout/Layout';
@@ -7,11 +7,25 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 
+// Composant pour tracer les changements de route
+const RouteLogger: React.FC = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    console.log('🛣️ [App] Changement de route vers:', location.pathname);
+  }, [location]);
+
+  return null;
+};
+
 function App() {
+  console.log('🚀 [App] Initialisation de l\'application');
+
   return (
     <AuthProvider>
       <Router>
         <div className="App">
+          <RouteLogger />
           <Toaster
             position="top-right"
             toastOptions={{

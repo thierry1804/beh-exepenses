@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { LogIn, Eye, EyeOff } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
 const schema = yup.object({
@@ -23,7 +22,6 @@ const LoginForm: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { signIn, signingIn } = useAuth();
-  const navigate = useNavigate();
 
   const {
     register,
@@ -35,11 +33,17 @@ const LoginForm: React.FC = () => {
 
   const onSubmit = async (data: LoginFormData) => {
     try {
+      console.log('📝 [LoginForm] Soumission du formulaire de connexion pour:', data.email);
       setError(null);
+
+      console.log('🔐 [LoginForm] Appel de signIn...');
       await signIn(data.email, data.password);
-      // Redirection vers le dashboard après connexion réussie
-      navigate('/dashboard');
+
+      console.log('✅ [LoginForm] Connexion réussie, la redirection sera gérée par ProtectedRoute');
+      // La redirection sera automatiquement gérée par ProtectedRoute
+      // quand l'état d'authentification sera mis à jour
     } catch (error: any) {
+      console.error('❌ [LoginForm] Erreur lors de la connexion:', error);
       // Afficher l'erreur dans le formulaire
       setError(error.message || 'Erreur de connexion');
     }
