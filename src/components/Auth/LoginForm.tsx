@@ -42,6 +42,8 @@ const LoginForm: React.FC = () => {
       console.log('✅ [LoginForm] Connexion réussie, la redirection sera gérée par ProtectedRoute');
       // La redirection sera automatiquement gérée par ProtectedRoute
       // quand l'état d'authentification sera mis à jour
+      //  redirect to /dashboard
+      window.location.href = '/dashboard';
     } catch (error: any) {
       console.error('❌ [LoginForm] Erreur lors de la connexion:', error);
       // Afficher l'erreur dans le formulaire

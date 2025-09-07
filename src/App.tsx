@@ -6,6 +6,7 @@ import Layout from './components/Layout/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
+import Expenses from './pages/Expenses';
 
 // Composant pour tracer les changements de route
 const RouteLogger: React.FC = () => {
@@ -64,8 +65,7 @@ function App() {
                     <Routes>
                       <Route path="/dashboard" element={<Dashboard />} />
                       
-                      {/* Placeholder routes - will be implemented */}
-                      <Route path="/expenses" element={<div className="p-8 text-center text-gray-500">Page des dépenses - En cours de développement</div>} />
+                      <Route path="/expenses" element={<Expenses />} />
                       <Route path="/categories" element={<div className="p-8 text-center text-gray-500">Page des catégories - En cours de développement</div>} />
                       <Route path="/suppliers" element={<div className="p-8 text-center text-gray-500">Page des fournisseurs - En cours de développement</div>} />
                       <Route path="/closures" element={<div className="p-8 text-center text-gray-500">Page des clôtures - En cours de développement</div>} />

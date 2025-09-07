@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { checkDatabaseSetup } from '../utils/checkDatabase';
+import AuthError from './Auth/AuthError';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -9,7 +10,7 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, adminOnly = false }) => {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, authError, clearAuthError } = useAuth();
   const [dbCheckLoading, setDbCheckLoading] = useState(false);
   const [dbCheckError, setDbCheckError] = useState<string | null>(null);
 
@@ -99,13 +100,26 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, adminOnly = f
     );
   }
 
-  if (!user || !profile) {
-    console.log('🚫 [ProtectedRoute] Redirection vers /login - utilisateur non authentifié:', { user: !!user, profile: !!profile });
+  // Afficher l'erreur d'authentification si elle existe
+  if (authError) {
+    console.log('❌ [ProtectedRoute] Affichage de l\'erreur d\'authentification:', authError);
+    return (
+      <AuthError
+        error={authError}
+        onRetry={clearAuthError}
+        onLogin={() => window.location.href = '/login'}
+        showLoginButton={true}
+      />
+    );
+  }
+
+  if (!user) {
+    console.log('🚫 [ProtectedRoute] Redirection vers /login - utilisateur non authentifié:', { user: !!user });
     return <Navigate to="/login" replace />;
   }
 
-  if (adminOnly && profile.role !== 'admin') {
-    console.log('🚫 [ProtectedRoute] Redirection vers /dashboard - accès admin requis:', { role: profile.role, adminOnly });
+  if (adminOnly) {
+    console.log('🚫 [ProtectedRoute] Redirection vers /dashboard - accès admin requis:', { role: 'admin', adminOnly });
     return <Navigate to="/dashboard" replace />;
   }
 
